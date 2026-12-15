@@ -1,6 +1,9 @@
 """Generate and export seeded cave tilemaps."""
 
+import argparse
+import csv
 import random
+from pathlib import Path
 
 WALL = "#"
 FLOOR = "."
@@ -66,3 +69,28 @@ def generate(width, height, seed, steps=4):
         "".join(FLOOR if (x, y) in floor else WALL for x in range(width))
         for y in range(height)
     ]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--width", type=int, default=48)
+    parser.add_argument("--height", type=int, default=24)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--steps", type=int, default=4)
+    parser.add_argument("--csv", type=Path, help="write floor (0) and wall (1) tile IDs")
+    args = parser.parse_args()
+    try:
+        tiles = generate(args.width, args.height, args.seed, args.steps)
+        if args.csv is None:
+            print("\n".join(tiles))
+        else:
+            with args.csv.open("w", newline="", encoding="utf-8") as output:
+                csv.writer(output).writerows(
+                    [int(tile == WALL) for tile in row] for row in tiles
+                )
+    except (ValueError, OSError) as error:
+        parser.error(str(error))
+
+
+if __name__ == "__main__":
+    main()
