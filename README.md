@@ -8,11 +8,13 @@ Python 3.9 or newer is sufficient.
 
     python3 cavern.py --width 48 --height 24 --seed 42
     python3 cavern.py --width 48 --height 24 --seed 42 --csv cave.csv
+    python3 cavern.py --width 48 --height 24 --seed 42 --pgm cave.pgm
 
 ASCII previews use `#` for walls and `.` for floor. The CSV exports one row
 per map row, using `1` for walls and `0` for floor. Coordinates start at the
-top-left. Reuse the same seed, dimensions, smoothing step count, and wall chance to reproduce
-a map.
+top-left. PGM exports a plain grayscale image with black walls and white
+floor tiles. Reuse the same seed, dimensions, smoothing step count, and wall chance
+to reproduce a map.
 
 The generator applies cellular automata smoothing and keeps the largest
 region reachable through four-directional movement. Try `--steps 0`

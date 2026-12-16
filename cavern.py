@@ -74,6 +74,14 @@ def generate(width, height, seed, steps=4, *, wall_chance=0.42):
     ]
 
 
+def _write_pgm(path, tiles):
+    with path.open("w", encoding="ascii", newline="\n") as output:
+        output.write(f"P2\n{len(tiles[0])} {len(tiles)}\n255\n")
+        for row in tiles:
+            output.write(" ".join("255" if tile == FLOOR else "0" for tile in row))
+            output.write("\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--width", type=int, default=48)
@@ -82,19 +90,23 @@ def main():
     parser.add_argument("--steps", type=int, default=4)
     parser.add_argument("--wall-chance", type=float, default=0.42,
                         help="initial probability of a wall, from 0 to 1")
-    parser.add_argument("--csv", type=Path, help="write floor (0) and wall (1) tile IDs")
+    output_format = parser.add_mutually_exclusive_group()
+    output_format.add_argument("--csv", type=Path, help="write floor (0) and wall (1) tile IDs")
+    output_format.add_argument("--pgm", type=Path, help="write a grayscale map preview")
     parser.add_argument("--stats", action="store_true", help="report the walkable tile ratio")
     args = parser.parse_args()
     try:
         tiles = generate(args.width, args.height, args.seed, args.steps,
                          wall_chance=args.wall_chance)
-        if args.csv is None:
-            print("\n".join(tiles))
-        else:
+        if args.pgm is not None:
+            _write_pgm(args.pgm, tiles)
+        elif args.csv is not None:
             with args.csv.open("w", newline="", encoding="utf-8") as output:
                 csv.writer(output).writerows(
                     [int(tile == WALL) for tile in row] for row in tiles
                 )
+        else:
+            print("\n".join(tiles))
         if args.stats:
             floor_count = sum(row.count(FLOOR) for row in tiles)
             tile_count = args.width * args.height
