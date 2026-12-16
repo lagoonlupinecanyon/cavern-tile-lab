@@ -11,11 +11,12 @@ Python 3.9 or newer is sufficient.
 
 ASCII previews use `#` for walls and `.` for floor. The CSV exports one row
 per map row, using `1` for walls and `0` for floor. Coordinates start at the
-top-left. Reuse the same seed, dimensions, and smoothing step count to reproduce
+top-left. Reuse the same seed, dimensions, smoothing step count, and wall chance to reproduce
 a map.
 
 The generator applies cellular automata smoothing and keeps the largest
 region reachable through four-directional movement. Try `--steps 0`
-to inspect the unsmoothed map.
+to inspect the unsmoothed map. Use `--wall-chance` to change the starting
+wall probability (default 0.42).
 
 Run the tests with `python3 -m unittest -v`.

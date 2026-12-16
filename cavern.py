@@ -37,18 +37,20 @@ def _largest_floor(tiles):
     return largest
 
 
-def generate(width, height, seed, steps=4):
+def generate(width, height, seed, steps=4, *, wall_chance=0.42):
     """Return ASCII rows with a wall border and one walkable region."""
     if width < 3 or height < 3:
         raise ValueError("width and height must be at least 3")
     if steps < 0:
         raise ValueError("steps must be nonnegative")
+    if not 0 <= wall_chance <= 1:
+        raise ValueError("wall chance must be between 0 and 1")
 
     rng = random.Random(seed)
     tiles = [[WALL] * width for _ in range(height)]
     for y in range(1, height - 1):
         for x in range(1, width - 1):
-            tiles[y][x] = WALL if rng.random() < 0.42 else FLOOR
+            tiles[y][x] = WALL if rng.random() < wall_chance else FLOOR
 
     for _ in range(steps):
         smoothed = [[WALL] * width for _ in range(height)]
@@ -77,10 +79,13 @@ def main():
     parser.add_argument("--height", type=int, default=24)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--steps", type=int, default=4)
+    parser.add_argument("--wall-chance", type=float, default=0.42,
+                        help="initial probability of a wall, from 0 to 1")
     parser.add_argument("--csv", type=Path, help="write floor (0) and wall (1) tile IDs")
     args = parser.parse_args()
     try:
-        tiles = generate(args.width, args.height, args.seed, args.steps)
+        tiles = generate(args.width, args.height, args.seed, args.steps,
+                         wall_chance=args.wall_chance)
         if args.csv is None:
             print("\n".join(tiles))
         else:
