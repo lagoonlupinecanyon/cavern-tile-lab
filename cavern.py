@@ -3,6 +3,7 @@
 import argparse
 import csv
 import random
+import sys
 from pathlib import Path
 
 WALL = "#"
@@ -82,6 +83,7 @@ def main():
     parser.add_argument("--wall-chance", type=float, default=0.42,
                         help="initial probability of a wall, from 0 to 1")
     parser.add_argument("--csv", type=Path, help="write floor (0) and wall (1) tile IDs")
+    parser.add_argument("--stats", action="store_true", help="report the walkable tile ratio")
     args = parser.parse_args()
     try:
         tiles = generate(args.width, args.height, args.seed, args.steps,
@@ -93,6 +95,11 @@ def main():
                 csv.writer(output).writerows(
                     [int(tile == WALL) for tile in row] for row in tiles
                 )
+        if args.stats:
+            floor_count = sum(row.count(FLOOR) for row in tiles)
+            tile_count = args.width * args.height
+            print(f"Walkable tiles: {floor_count}/{tile_count} ({floor_count / tile_count:.1%})",
+                  file=sys.stderr)
     except (ValueError, OSError) as error:
         parser.error(str(error))
 

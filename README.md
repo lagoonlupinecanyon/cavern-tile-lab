@@ -19,4 +19,7 @@ region reachable through four-directional movement. Try `--steps 0`
 to inspect the unsmoothed map. Use `--wall-chance` to change the starting
 wall probability (default 0.42).
 
+Add `--stats` to report the walkable tile count and percentage of the
+full map, including the wall border, to standard error.
+
 Run the tests with `python3 -m unittest -v`.
