@@ -4,6 +4,7 @@ import argparse
 import csv
 import random
 import sys
+from collections import deque
 from pathlib import Path
 
 WALL = "#"
@@ -74,6 +75,33 @@ def generate(width, height, seed, steps=4, *, wall_chance=0.42):
     ]
 
 
+
+def _farthest_floor(tiles, start):
+    queue = deque([(start, 0)])
+    seen = {start}
+    farthest = start
+    longest = 0
+    while queue:
+        (x, y), distance = queue.popleft()
+        if distance > longest:
+            farthest = (x, y)
+            longest = distance
+        for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+            if (nx, ny) in seen or tiles[ny][nx] != FLOOR:
+                continue
+            seen.add((nx, ny))
+            queue.append(((nx, ny), distance + 1))
+    return farthest, longest
+
+
+def suggest_route(tiles):
+    """Return two floor coordinates and their walking distance."""
+    first = next((x, y) for y, row in enumerate(tiles) for x, tile in enumerate(row) if tile == FLOOR)
+    start, _ = _farthest_floor(tiles, first)
+    end, steps = _farthest_floor(tiles, start)
+    return start, end, steps
+
+
 def _write_pgm(path, tiles):
     with path.open("w", encoding="ascii", newline="\n") as output:
         output.write(f"P2\n{len(tiles[0])} {len(tiles)}\n255\n")
@@ -94,6 +122,8 @@ def main():
     output_format.add_argument("--csv", type=Path, help="write floor (0) and wall (1) tile IDs")
     output_format.add_argument("--pgm", type=Path, help="write a grayscale map preview")
     parser.add_argument("--stats", action="store_true", help="report the walkable tile ratio")
+    parser.add_argument("--route", action="store_true",
+                        help="report suggested spawn and exit coordinates")
     args = parser.parse_args()
     try:
         tiles = generate(args.width, args.height, args.seed, args.steps,
@@ -111,6 +141,10 @@ def main():
             floor_count = sum(row.count(FLOOR) for row in tiles)
             tile_count = args.width * args.height
             print(f"Walkable tiles: {floor_count}/{tile_count} ({floor_count / tile_count:.1%})",
+                  file=sys.stderr)
+        if args.route:
+            (start_x, start_y), (end_x, end_y), steps = suggest_route(tiles)
+            print(f"Spawn: {start_x},{start_y} | Exit: {end_x},{end_y} | Steps: {steps}",
                   file=sys.stderr)
     except (ValueError, OSError) as error:
         parser.error(str(error))
