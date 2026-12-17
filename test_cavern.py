@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from cavern import generate
+from cavern import generate, suggest_route
 
 
 class CavernTests(unittest.TestCase):
@@ -62,3 +62,16 @@ class CavernTests(unittest.TestCase):
             ["1" if tile == "#" else "0" for tile in row]
             for row in generate(16, 10, 7)
         ])
+
+    def test_route_uses_four_directional_walking_distance(self):
+        tiles = ["#####", "#...#", "###.#", "#...#", "#####"]
+        self.assertEqual(suggest_route(tiles), ((1, 3), (1, 1), 6))
+
+    def test_route_preserves_preview_output_on_single_floor_tile(self):
+        script = Path(__file__).with_name("cavern.py")
+        result = subprocess.run(
+            [sys.executable, str(script), "--width", "3", "--height", "3", "--route"],
+            check=True, capture_output=True, text=True,
+        )
+        self.assertEqual(result.stdout, "###\n#.#\n###\n")
+        self.assertEqual(result.stderr, "Spawn: 1,1 | Exit: 1,1 | Steps: 0\n")
